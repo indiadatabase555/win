@@ -1,7 +1,7 @@
 // components/layout/Footer.tsx
 import React from "react";
 import Link from "next/link";
-import { Mail, Phone, Shield, Zap, CheckCircle, ArrowRight } from "lucide-react";
+import { Mail, Phone, Shield, Zap, CheckCircle } from "lucide-react";
 import { SITE_CONFIG } from "@/lib/products";
 
 const FOOTER_LINKS = {

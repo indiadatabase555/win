@@ -1,6 +1,5 @@
 // app/layout.tsx — Root layout with fonts, providers, global metadata
 import type { Metadata, Viewport } from "next";
-import { Sora, DM_Sans } from "next/font/google";
 import "@/styles/globals.css";
 import { CartProvider } from "@/context/CartContext";
 import { ToastProvider } from "@/components/ui/Toast";
@@ -10,22 +9,6 @@ import CartDrawer from "@/components/layout/CartDrawer";
 import { OrganizationSchema, WebsiteSchema } from "@/components/seo/SchemaRenderer";
 import { SITE_CONFIG } from "@/lib/products";
 import { absoluteUrl } from "@/lib/utils";
-
-const sora = Sora({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
-  variable: "--font-sora",
-  display: "swap",
-  preload: true,
-});
-
-const dmSans = DM_Sans({
-  subsets: ["latin"],
-  weight: ["400", "500", "700"],
-  variable: "--font-dm-sans",
-  display: "swap",
-  preload: true,
-});
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -112,16 +95,12 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${sora.variable} ${dmSans.variable}`}
       suppressHydrationWarning
     >
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link
-          rel="preconnect"
-          href="https://fonts.gstatic.com"
-          crossOrigin="anonymous"
-        />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        {/* Fonts loaded via CSS custom properties — Vercel handles optimisation automatically */}
         <OrganizationSchema />
         <WebsiteSchema />
       </head>

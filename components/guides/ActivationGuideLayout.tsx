@@ -2,7 +2,7 @@
 import React from "react";
 import Link from "next/link";
 import { Terminal, AlertTriangle, CheckCircle, ChevronRight, HeadphonesIcon } from "lucide-react";
-import { cn } from "@/lib/utils";
+
 
 export interface GuideStep {
   step: number;

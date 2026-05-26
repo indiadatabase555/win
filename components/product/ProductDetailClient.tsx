@@ -4,7 +4,7 @@ import React, { useState, useRef, useEffect, useCallback } from "react";
 import Link from "next/link";
 import {
   ShoppingCart, Zap, Share2, Heart, Check,
-  Minus, Plus, ArrowRight, MessageCircle,
+  Minus, Plus, MessageCircle,
 } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { cn } from "@/lib/utils";
@@ -18,11 +18,15 @@ export default function ProductDetailClient({ product }: Props) {
   const [added, setAdded] = useState(false);
   const [wishlisted, setWishlisted] = useState(false);
   const [stickyVisible, setStickyVisible] = useState(false);
-
-  // Ref on the primary ATC zone — when it leaves viewport, show sticky bar
+  const [pageUrl, setPageUrl] = useState("");
   const atcRef = useRef<HTMLDivElement>(null);
 
-  // IntersectionObserver for sticky mobile bar
+  // Capture URL client-side only (avoids SSR window error)
+  useEffect(() => {
+    setPageUrl(window.location.href);
+  }, []);
+
+  // IntersectionObserver — show sticky bar when primary CTA scrolls out of view
   useEffect(() => {
     const el = atcRef.current;
     if (!el) return;
@@ -41,22 +45,23 @@ export default function ProductDetailClient({ product }: Props) {
   }, [addItem, product, qty]);
 
   const handleShare = useCallback(async () => {
-    const url = window.location.href;
+    const url = pageUrl || `https://digiworld4u.in/product/${product.slug}`;
     if (navigator.share) {
-      try {
-        await navigator.share({ title: product.name, text: product.shortDescription, url });
-      } catch {}
+      try { await navigator.share({ title: product.name, text: product.shortDescription, url }); }
+      catch {}
     } else {
       await navigator.clipboard.writeText(url);
-      // Could toast here
     }
-  }, [product]);
+  }, [product, pageUrl]);
+
+  const waText = encodeURIComponent(
+    `Hi, I need help with: ${product.name}${pageUrl ? ` — ${pageUrl}` : ""}`
+  );
 
   return (
     <>
-      {/* Quantity + Add to Cart */}
+      {/* ── Quantity + Add to Cart ── */}
       <div ref={atcRef} className="flex items-center gap-3 mb-4">
-        {/* Qty stepper */}
         <div className="flex items-center border border-gray-200 rounded-xl overflow-hidden">
           <button
             onClick={() => setQty((q) => Math.max(1, q - 1))}
@@ -85,9 +90,7 @@ export default function ProductDetailClient({ product }: Props) {
           </button>
         </div>
 
-        {/* Add to Cart */}
         <button
-          id="add-to-cart-btn"
           onClick={handleAddToCart}
           disabled={!product.inStock}
           className={cn(
@@ -98,21 +101,10 @@ export default function ProductDetailClient({ product }: Props) {
               ? "bg-brand-600 hover:bg-brand-700 active:scale-[0.98] text-white shadow-sm hover:shadow-md"
               : "bg-gray-200 text-gray-400 cursor-not-allowed"
           )}
-          aria-label={added ? "Added to cart" : "Add to cart"}
         >
-          {added ? (
-            <>
-              <Check className="w-5 h-5" /> Added!
-            </>
-          ) : (
-            <>
-              <ShoppingCart className="w-5 h-5" />
-              Add to Cart
-            </>
-          )}
+          {added ? <><Check className="w-5 h-5" /> Added!</> : <><ShoppingCart className="w-5 h-5" /> Add to Cart</>}
         </button>
 
-        {/* Wishlist */}
         <button
           onClick={() => setWishlisted((w) => !w)}
           className={cn(
@@ -127,37 +119,28 @@ export default function ProductDetailClient({ product }: Props) {
         </button>
       </div>
 
-      {/* Buy Now */}
-      <Link
-        href="/checkout"
-        onClick={handleAddToCart}
-        className="btn-accent w-full text-base py-4 mb-5"
-      >
+      {/* ── Buy Now ── */}
+      <Link href="/checkout" onClick={handleAddToCart} className="btn-accent w-full text-base py-4 mb-5">
         <Zap className="w-5 h-5" />
         Buy Now — ₹{(product.price * qty).toLocaleString("en-IN")}
       </Link>
 
-      {/* Share + WhatsApp */}
+      {/* ── Share + WhatsApp ── */}
       <div className="flex gap-3 mb-6">
-        <button
-          onClick={handleShare}
-          className="btn-secondary flex-1 text-sm py-2.5"
-        >
-          <Share2 className="w-4 h-4" />
-          Share
+        <button onClick={handleShare} className="btn-secondary flex-1 text-sm py-2.5">
+          <Share2 className="w-4 h-4" /> Share
         </button>
         <a
-          href={`https://wa.me/919999999999?text=${encodeURIComponent(`Hi, I need help with: ${product.name} - ${window !== undefined ? window.location.href : ""}`)}`}
+          href={`https://wa.me/919999999999?text=${waText}`}
           target="_blank"
           rel="noopener noreferrer"
           className="btn-secondary flex-1 text-sm py-2.5 text-green-600 border-green-200 hover:bg-green-50"
         >
-          <MessageCircle className="w-4 h-4" />
-          WhatsApp
+          <MessageCircle className="w-4 h-4" /> WhatsApp
         </a>
       </div>
 
-      {/* Delivery guarantee strip */}
+      {/* ── Delivery guarantee ── */}
       <div className="bg-green-50 border border-green-100 rounded-xl p-4 flex flex-wrap gap-4 text-sm">
         {[
           { icon: "⚡", text: "Instant Email Delivery (2–15 mins)" },
@@ -165,17 +148,15 @@ export default function ProductDetailClient({ product }: Props) {
           { icon: "🔄", text: "Free Replacement if Key Fails" },
         ].map(({ icon, text }) => (
           <span key={text} className="flex items-center gap-2 text-green-700 font-medium">
-            <span aria-hidden="true">{icon}</span>
-            {text}
+            <span aria-hidden="true">{icon}</span>{text}
           </span>
         ))}
       </div>
 
-      {/* ── STICKY MOBILE ATC BAR ── */}
+      {/* ── Sticky mobile ATC bar ── */}
       <div
         className={cn(
-          "fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-gray-200 shadow-2xl",
-          "lg:hidden px-4 py-3 transition-transform duration-300",
+          "fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-gray-200 shadow-2xl lg:hidden px-4 py-3 transition-transform duration-300",
           stickyVisible ? "translate-y-0" : "translate-y-full"
         )}
         aria-label="Quick add to cart"
@@ -195,19 +176,13 @@ export default function ProductDetailClient({ product }: Props) {
             onClick={handleAddToCart}
             className={cn(
               "flex items-center gap-2 font-bold px-5 py-3 rounded-xl transition-all duration-200 text-sm flex-shrink-0",
-              added
-                ? "bg-green-500 text-white"
-                : "bg-brand-600 hover:bg-brand-700 text-white"
+              added ? "bg-green-500 text-white" : "bg-brand-600 hover:bg-brand-700 text-white"
             )}
           >
             {added ? <Check className="w-4 h-4" /> : <ShoppingCart className="w-4 h-4" />}
             {added ? "Added!" : "Add to Cart"}
           </button>
-          <Link
-            href="/checkout"
-            onClick={handleAddToCart}
-            className="btn-accent text-sm px-4 py-3 flex-shrink-0"
-          >
+          <Link href="/checkout" onClick={handleAddToCart} className="btn-accent text-sm px-4 py-3 flex-shrink-0">
             Buy Now
           </Link>
         </div>

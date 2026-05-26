@@ -2,7 +2,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Shield, Zap, HeadphonesIcon, Award, Users, Package, Star, Clock } from "lucide-react";
-import { SITE_CONFIG, CATEGORY_META } from "@/lib/products";
+import { CATEGORY_META } from "@/lib/products";
 import { absoluteUrl } from "@/lib/utils";
 
 export const metadata: Metadata = {

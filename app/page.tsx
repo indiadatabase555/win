@@ -2,14 +2,13 @@
 import React from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import Image from "next/image";
 import {
   Shield, Zap, CheckCircle, HeadphonesIcon, ArrowRight,
   Star, ChevronRight, Lock, RefreshCw, Award,
 } from "lucide-react";
 import ProductCard from "@/components/product/ProductCard";
-import { FAQSchema, OrganizationSchema } from "@/components/seo/SchemaRenderer";
-import { PRODUCTS, CATEGORY_META, SITE_CONFIG, getFeaturedProducts } from "@/lib/products";
+import { FAQSchema } from "@/components/seo/SchemaRenderer";
+import { PRODUCTS, CATEGORY_META, SITE_CONFIG } from "@/lib/products";
 import { absoluteUrl } from "@/lib/utils";
 
 export const metadata: Metadata = {

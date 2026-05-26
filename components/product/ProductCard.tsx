@@ -2,7 +2,6 @@
 // components/product/ProductCard.tsx
 import React from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { ShoppingCart, Star, Zap, Check } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { cn, getDiscountPercent } from "@/lib/utils";

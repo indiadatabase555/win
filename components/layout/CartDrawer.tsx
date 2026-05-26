@@ -2,10 +2,9 @@
 // components/layout/CartDrawer.tsx
 import React, { useEffect, useRef } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { X, ShoppingCart, Trash2, Plus, Minus, Tag, ArrowRight, Package } from "lucide-react";
 import { useCart } from "@/context/CartContext";
-import { cn, formatPrice, getDiscountPercent } from "@/lib/utils";
+import { cn, getDiscountPercent } from "@/lib/utils";
 
 export default function CartDrawer() {
   const {

@@ -55,7 +55,7 @@ export function getSiteUrl(): string {
   return process.env.NEXT_PUBLIC_SITE_URL || "https://digiworld4u.in";
 }
 
-export function starArray(rating: number): number[] {
+export function starArray(_rating: number): number[] {
   return Array.from({ length: 5 }, (_, i) => i + 1);
 }
 
